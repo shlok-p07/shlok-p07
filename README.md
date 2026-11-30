@@ -1,57 +1,76 @@
 # Shlok Patel
 
+CS + FinTech at Northeastern · Incoming Software Engineer Co-op at Travelers (Jan 2027) · Boston
 
-CS & Business (FinTech) at Northeastern · [shlokpatel.tech](https://shlokpatel.tech) · [LinkedIn](https://linkedin.com/in/-shlokpatel) · [Resume](https://www.shlokpatel.tech/Shlok%20Patel's%20Resume(CS).pdf)
+[shlokpatel.tech](https://www.shlokpatel.tech) · [LinkedIn](https://www.linkedin.com/in/-shlokpatel) · [patel.s15@northeastern.edu](mailto:patel.s15@northeastern.edu) · Resume on request
 
----
-
-## [LevelEdge](https://leveledge.vercel.app)
-*Python, FastAPI, React, AWS (Lambda, SQS, DynamoDB, EventBridge)*
-
-Most trading projects show you the one backtest that worked, and I never trusted that. I wanted a platform that would tell me honestly how much of an edge was real and how much was me fooling myself, since I planned to put my own money behind it.
-
-So I built a research engine that runs every strategy through leakage-free, out-of-sample testing after costs, and a daily forecast pipeline on AWS to run it at scale. The engine killed 13 of the 21 strategies I tried. The one honest result that survived was a trend filter that doesn't earn more but loses far less in a crash, which is now the only thing I actually trade. To make the track record impossible to fudge, I hash-chain and timestamp every forecast before its outcome exists, and the daily scan runs as an event-driven pipeline (EventBridge into SQS fan-out into Lambda into DynamoDB) that forecasts 100 tickers in about five minutes with zero failed batches.
-
-## [PhishAware](https://phish-aware.tech)
-*Next.js, TypeScript, MongoDB, FastAPI, AWS (EC2, CDK), Groq/Gemini API Integration*
-
-Security training usually measures whether you finished a module, not whether you can actually spot a phish, and that gap is where real breaches happen. On a three-person team I took the infrastructure and ML so we could build something that tests judgment instead of attendance.
-
-I built a two-stage LLM pipeline (Groq for generation, Gemini as failover) that writes role-specific phishing across six channels, and an onboarding model that predicts a new user's awareness score within five points about 85% of the time, so we place people at the right difficulty instead of boring everyone with the basics. The harder, less glamorous win was shrinking that model from 515 MB to 3.3 MB so it fit on a small production server, which came down to choosing gradient boosting over random forests and matching library versions in Docker. I also wrote the OIDC single sign-on from scratch to actually understand PKCE and token validation, and the whole stack deploys to AWS in under three minutes from one CDK definition.
-
-## [NUHire](https://github.com/Oasis-NEU/NUHire)
-*Next.js, Express, TypeScript, MySQL, Prisma, Gemini API*
-
-NUHire is a hiring simulation that Northeastern's CS1210 will use in class, built by a ten-person team. Student resumes carry real contact info, and the AI screener sends resume text to an external model, so my job on the data layer was making sure nothing private leaked.
-
-I built the contact-info stripper as the only path the code allows to reach the model, enforced through the type system, so you can't accidentally send raw text even if you try. Across eight different real PDF layouts, nothing leaked out of 87 planted details. Along the way I found hostile input taking two to three minutes to process, traced it to catastrophic regex backtracking, and rewriting that one pattern brought it under thirty milliseconds.
-
-## [Derivative Hedging via Reinforcement Learning](https://github.com/shlok-p07/Reinforcement-Learning---Derivative-Hedging)
-*Python, PyTorch, Stable-Baselines3*
-
-I wanted to know whether reinforcement learning could out-hedge the classical rules traders have used for decades, and to answer it honestly rather than cherry-pick a good run.
-
-I built a reproducible harness across six strategies and four market regimes with a 10,000-sample bootstrap. The answer was no: the RL edge over simple delta hedging wasn't statistically real, and an old analytical rule (Whalley-Wilmott) matched it with far fewer trades. The more interesting result came when I changed the reward to a CVaR objective to punish tail risk and the agent gamed it with a directional tilt, which I only caught by ablating the drift. That taught me to distrust a reward function until I've tried to break it.
+Mostly backend and infrastructure, plus applied ML. Below are a few things I built and the decisions that mattered in each.
 
 ---
 
-## [PortIQ](https://github.com/shlok-p07/26S-Project-SigmaDevs-Repo)
-*Python, Flask, Streamlit, MySQL, Plotly, Yahoo Finance & FRED APIs*
+## Selected work
 
-An investing analytics app built on a 30-table MySQL schema, serving four different user roles (quant trader, analyst, CIO, beginner) from one shared database. It started as a database-design course project and grew into a full market-data and backtesting platform.
- 
-The core is the market engine. It pulls daily prices for about 11,000 US stocks and ETFs from Yahoo and T-bill rates from FRED through a six-worker loader that respects a rate limit, saves progress per ticker so an interrupted load resumes, and only counts a run as successful once 95% of securities are current. On top of that sits a backtest engine for six strategy types that decides weights at each close and applies them the next day so there's no look-ahead, charges 5 bps per trade, and earns the T-bill rate on idle cash. A weekday scheduler refreshes and re-backtests everything, with database and thread locks so the scheduler and the manual refresh button can't collide.
- 
+### [NUHire](https://github.com/Oasis-NEU/NUHire): AI resume screening for a classroom hiring simulation
+
+*I lead the screener on a 10-engineer team. The simulation pilots in Northeastern's CS1210 in Spring 2027.*
+
+- **Privacy as a type, not a convention.** Student resumes carry real contact details, and the screener calls an external model. Resume text can only reach Gemini as `StrippedText`, a type branded with an unexported `unique symbol`. The redaction step is the only code that can create one, and there is a single call path, so sending raw text to the model is a compile error rather than a code-review catch. Zero contact details leaked across 8 resume layouts.
+- **One upload could freeze a whole class.** Four contact-matching regexes backtracked quadratically, and Node runs on one thread, so a single bad 200 KB resume blocked the event loop and every student's socket with it for 81 s. I anchored each pattern to the start of a run and capped how far link-rejoining reads, which brought the worst case to 26 ms.
+- **Scoring that survives an outage.** Rankings come from deterministic, in-process keyword matching, and Gemini only writes the explanation. If the API fails mid-class, students still get scores. The team adopted this design from my decision doc.
+
+`TypeScript` `Next.js` `Express` `Socket.IO` `MySQL` `Keycloak` `Docker` `Gemini API`
+
+### [LevelEdge](https://leveledge.vercel.app): price-level forecasting and research platform
+
+*Co-maintained. I rebuilt the forecaster and built the AWS scan, the forecast ledger and the strategy scoring.*
+
+- **Forecaster v2.** Each target gets one calibrated distribution with volatility scaling and Student-t tails. Error (Brier) fell from 0.185 to 0.126 on 4,800 held-out forecasts, and time per case from 3.7 s to 2.0 s. Against a plain Gaussian random walk the gain is a more modest 7%, and that is the number I'd defend. An optional XGBoost layer has to beat the base model on a held-out fold to ship. So far it ties, so it stays off.
+- **Event-driven daily scan.** EventBridge Scheduler queues 100 stocks and ETFs into SQS after every weekday close, 5 Lambda workers fan out the forecasts, and results land in DynamoDB. A run takes about 5 minutes on roughly 10% of the Lambda free tier.
+- **A track record that can't be edited after the fact.** Every forecast is hash-chained and timestamped by an outside authority before its outcome exists, so anyone can check that nothing was backfilled. Research and paper trading only.
+
+`Python` `XGBoost` `AWS Lambda` `SQS` `EventBridge` `DynamoDB` `Vercel`
+
+### [PhishAware](https://phish-aware.tech): adaptive phishing training
+
+*3-person team. I owned the AWS infrastructure and the ML.*
+
+- **Production on one small box.** One AWS CDK stack provisions a 2 GB Graviton EC2 instance in under 3 minutes. It runs Docker Compose with the Next.js app, the FastAPI model service and Caddy for TLS. Secrets live in SSM Parameter Store and the model in S3, access is through Session Manager with no SSH, and there's no NAT gateway, which saves about $32 a month. The whole stack uses 631 MB of RAM.
+- **Choosing the model the server could hold.** A random forest was 293 MB or more, slightly less accurate, and its full search was killed for running out of memory on a 6 GB build machine. A histogram gradient-boosting model scores awareness within ±5 points 85% of the time on 20K held-out records, at 3.3 MB, 89× smaller.
+- **LLM-generated attacks.** Groq generates role-specific phishing across 8 persuasion tactics, with Gemini as the failover.
+
+`TypeScript` `Next.js` `FastAPI` `MongoDB` `AWS CDK` `EC2` `SSM` `S3` `Docker` `Caddy` `Groq/Gemini API`
+
+### [Derivative Hedging via RL](https://github.com/shlok-p07/Reinforcement-Learning---Derivative-Hedging): can reinforcement learning out-hedge the classics?
+
+- **The setup.** 6 strategies × 4 market regimes × 450 seeds, for 10,800 episodes on 1,205 SPY windows, with every comparison tested by a 10,000-resample paired bootstrap.
+- **The answer was no.** PPO matched delta hedging on cost and carried worse tail risk. The decades-old Whalley-Wilmott band cut trades by 65–87%.
+- **The reward function got gamed.** A CVaR-reward agent appeared to win by quietly taking a directional bet. I caught it with a drift ablation.
+
+`Python` `PyTorch` `Stable-Baselines3` `NumPy`
 
 ---
 
-## Research — Multimodal ML for Parkinson's Detection
-*NU Intelligent Automation and IoT Research Group, advised by Prof. Sarita Singh*
+## Smaller things that shipped
 
-Screening for Parkinson's from phone sensors only works if the evaluation is honest, and small leaks can quietly inflate results, so most of my work went into getting the harness right.
+- **Lab check-in app** (Flask, SQLite), used by 150+ students. QR codes are HMAC-signed and rotate every 30 s, check-in windows run on the server clock, each email is locked to one phone, and rate limits are sized for a full classroom sharing one campus IP.
+- **Accessibility checker for SGA's CMS** (TypeScript). A pure function over the page tree checks alt text, heading order, link text and contrast, with contrast computed from the design tokens using WCAG's luminance formula. My accessibility work took axe-core violations on the editor from 21 to 0.
+- **[Aether](https://aether-ten-xi.vercel.app)** (TypeScript), a free music app whose home page is built from your own listening.
 
-I split data by participant so the model can't memorize people, locked the test set, and tested significance with DeLong. Stacking voice, tapping, and gait raised held-out AUROC from 0.720 to 0.774, but the gain wasn't statistically significant (p = 0.080), and I report it that way rather than round up to a headline. The catch I'm most glad about was a test that flagged a signal-processing bug doubling a measured frequency, which would have inflated results if it had slipped through. Poster submitted to ACM SIGCSE 2027.
+## Research
+
+- **Parkinson's detection from phone sensors** (NU Intelligent Automation and IoT Research Group, Prof. Sarita Singh). I removed a 25.7-year age confound by 1:1 age-matching 850 subjects. I built a leakage-proof evaluation with grouped CV, a locked test set and DeLong tests, and compared 6 ways to fuse voice, tapping and gait. Fusion reached a held-out AUROC of 0.774 vs. 0.720, which is not significant yet (p = 0.08), and I report it that way.
+- **Posters submitted:** WiCyS 2027 (first author), on LLM-generated phishing training, and SIGCSE TS 2027, on AI coding tools in CS education.
 
 ---
 
-Reach me at **patel.s15@northeastern.edu**.
+## Toolbox
+
+| | |
+|---|---|
+| **Languages** | Python, TypeScript, JavaScript, Java, SQL, C++, HTML/CSS |
+| **Backend** | Node.js, Express, FastAPI, Flask, Socket.IO, REST APIs, Keycloak (OIDC) |
+| **Frontend** | React, Next.js, Tailwind CSS, Streamlit |
+| **Data & ML** | PyTorch, scikit-learn, XGBoost, PyMC, Stable-Baselines3, Pandas, NumPy |
+| **Databases** | PostgreSQL, MySQL, MongoDB, DynamoDB, SQLite, Prisma, Supabase, Firebase |
+| **Cloud & Infra** | AWS (EC2, Lambda, SQS, EventBridge, DynamoDB, S3, SSM, CDK), Docker, Caddy, Vercel, GitHub Actions |
+| **AI** | Gemini API, Groq API, Claude Code |
