@@ -59,7 +59,7 @@ Mostly backend and infrastructure, plus applied ML. Below are a few things I bui
 ## Research
 
 - **Parkinson's detection from phone sensors** (NU Intelligent Automation and IoT Research Group, Prof. Sarita Singh). I removed a 25.7-year age confound by 1:1 age-matching 850 subjects. I built a leakage-proof evaluation with grouped CV, a locked test set and DeLong tests, and compared 6 ways to fuse voice, tapping and gait. Fusion reached a held-out AUROC of 0.774 vs. 0.720, which is not significant yet (p = 0.08), and I report it that way.
-- **Posters submitted:** WiCyS 2027 (first author), on LLM-generated phishing training, and SIGCSE TS 2027, on AI coding tools in CS education.
+- **Posters:** first-authored a WiCyS 2027 poster on LLM-generated phishing training, and co-authored a SIGCSE TS 2027 poster on AI coding tools in CS education.
 
 ---
 
