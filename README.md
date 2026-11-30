@@ -2,7 +2,7 @@
 
 CS + FinTech at Northeastern · Incoming Software Engineer Co-op at Travelers (Jan 2027) · Boston
 
-[shlokpatel.tech](https://www.shlokpatel.tech) · [LinkedIn](https://www.linkedin.com/in/-shlokpatel) · [patel.s15@northeastern.edu](mailto:patel.s15@northeastern.edu) · Resume on request
+[shlokpatel.tech](https://www.shlokpatel.tech) · [LinkedIn](https://www.linkedin.com/in/-shlokpatel) · [patel.s15@northeastern.edu](mailto:patel.s15@northeastern.edu) · [Resume](https://www.shlokpatel.tech/Shlok_Patel_Resume.pdf)
 
 Mostly backend and infrastructure, plus applied ML. Below are a few things I built and the decisions that mattered in each.
 
