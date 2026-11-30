@@ -40,6 +40,15 @@ Mostly backend and infrastructure, plus applied ML. Below are a few things I bui
 
 `TypeScript` `Next.js` `FastAPI` `MongoDB` `AWS CDK` `EC2` `SSM` `S3` `Docker` `Caddy` `Groq/Gemini API`
 
+### [SGA Website](https://github.com/SGAOperations/website-development): CMS for Northeastern's Student Government Association
+
+*Lead code reviewer on a 9-engineer team. The CMS replaces SGA's 139-page Squarespace site.*
+
+- **Unblocking the team.** Two features, path revalidation and document folders, had been stuck in review for 7+ months. I fixed their defects and shipped both.
+- **Accessibility built into publishing** ([in review](https://github.com/SGAOperations/website-development/pull/165)). A pure function over the Puck page tree checks alt text, heading order, link text and contrast, with contrast computed from the design tokens using WCAG's luminance formula, and it warns editors before a page goes live. It catches missing alt text that axe-core treats as decorative, and it takes the editor's axe-core violations from 21 to 0.
+
+`TypeScript` `Next.js` `Puck` `Prisma` `PostgreSQL` `axe-core`
+
 ### [Derivative Hedging via RL](https://github.com/shlok-p07/Reinforcement-Learning---Derivative-Hedging): can reinforcement learning out-hedge the classics?
 
 - **The setup.** 6 strategies × 4 market regimes × 450 seeds, for 10,800 episodes on 1,205 SPY windows, with every comparison tested by a 10,000-resample paired bootstrap.
@@ -53,12 +62,11 @@ Mostly backend and infrastructure, plus applied ML. Below are a few things I bui
 ## Smaller things that shipped
 
 - **Lab check-in app** (Flask, SQLite), used by 150+ students. QR codes are HMAC-signed and rotate every 30 s, check-in windows run on the server clock, each email is locked to one phone, and rate limits are sized for a full classroom sharing one campus IP.
-- **Accessibility checker for SGA's CMS** (TypeScript). A pure function over the page tree checks alt text, heading order, link text and contrast, with contrast computed from the design tokens using WCAG's luminance formula. My accessibility work took axe-core violations on the editor from 21 to 0.
 - **[Aether](https://aether-ten-xi.vercel.app)** (TypeScript), a free music app whose home page is built from your own listening.
 
 ## Research
 
-- **Parkinson's detection from phone sensors** (NU Intelligent Automation and IoT Research Group, Prof. Sarita Singh). I removed a 25.7-year age confound by 1:1 age-matching 850 subjects. I built a leakage-proof evaluation with grouped CV, a locked test set and DeLong tests, and compared 6 ways to fuse voice, tapping and gait. Fusion reached a held-out AUROC of 0.774 vs. 0.720, which is not significant yet (p = 0.08), and I report it that way.
+- **Parkinson's detection from phone sensors** (NU Intelligent Automation and IoT Research Group, Prof. Sarita Singh). I removed a 25.7-year age confound by 1:1 age-matching 850 subjects. I built a leakage-proof evaluation with grouped CV, a locked test set and DeLong tests, and compared 6 ways to fuse voice, tapping and gait. Fusion reached a held-out AUROC of 0.774 vs. 0.720, which is not significant yet (p = 0.08), and I report it that way. I'm now writing this up as a paper and extending the multimodal approach.
 - **Posters:** first-authored a WiCyS 2027 poster on LLM-generated phishing training, and co-authored a SIGCSE TS 2027 poster on AI coding tools in CS education.
 
 ---
