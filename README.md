@@ -42,7 +42,7 @@ Mostly backend and infrastructure, plus applied ML. Below are a few things I bui
 
 ### [SGA Website](https://github.com/SGAOperations/website-development): CMS for Northeastern's Student Government Association
 
-*Lead code reviewer on a 9-engineer team. The CMS replaces SGA's 139-page Squarespace site.*
+*Lead Software Engineer on a 9-engineer team, and the team's top code reviewer. The CMS replaces SGA's 139-page Squarespace site.*
 
 - **Unblocking the team.** Two features, path revalidation and document folders, had been stuck in review for 7+ months. I fixed their defects and shipped both.
 - **Accessibility built into publishing** ([in review](https://github.com/SGAOperations/website-development/pull/165)). A pure function over the Puck page tree checks alt text, heading order, link text and contrast, with contrast computed from the design tokens using WCAG's luminance formula, and it warns editors before a page goes live. It catches missing alt text that axe-core treats as decorative, and it takes the editor's axe-core violations from 21 to 0.
