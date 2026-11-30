@@ -40,14 +40,22 @@ Mostly backend and infrastructure, plus applied ML. Below are a few things I bui
 
 `TypeScript` `Next.js` `FastAPI` `MongoDB` `AWS CDK` `EC2` `SSM` `S3` `Docker` `Caddy` `Groq/Gemini API`
 
-### [SGA Website](https://github.com/SGAOperations/website-development): CMS for Northeastern's Student Government Association
+### [SGA Website](https://github.com/SGAOperations/website-development): Next.js and Puck CMS for Northeastern's Student Government Association
 
-*Lead Software Engineer on a 9-engineer team, and the team's top code reviewer. The CMS replaces SGA's 139-page Squarespace site.*
+*Lead Software Engineer on a 9-engineer team. The CMS replaces SGA's 139-page Squarespace site, which serves 15,000+ undergraduates.*
 
-- **Unblocking the team.** Two features, path revalidation and document folders, had been stuck in review for 7+ months. I fixed their defects and shipped both.
-- **Accessibility built into publishing** ([in review](https://github.com/SGAOperations/website-development/pull/165)). A pure function over the Puck page tree checks alt text, heading order, link text and contrast, with contrast computed from the design tokens using WCAG's luminance formula, and it warns editors before a page goes live. It catches missing alt text that axe-core treats as decorative, and it takes the editor's axe-core violations from 21 to 0.
+- **Code review and delivery.** I'm the team's top reviewer and merger, landing work from 6 teammates. Two features, path revalidation and document folders, had been stuck for 7+ months. I fixed what blocked them (lockfile drift, path validation, folder duplication, keyboard actions and the move dialog) and shipped both. I also fixed the editor's keyboard shortcuts, which had double undo and broken text editing.
+- **[WCAG 2.2 AA accessibility layer](https://github.com/SGAOperations/website-development/pull/165).** A 47-file change across the editor:
+  - named icon buttons and links, and a page title
+  - contrast moved onto theme tokens
+  - 24 px minimum touch targets (WCAG 2.5.8)
+  - keyboard-only block editing: Alt+Shift+↑/↓ moves blocks, and screen readers hear each change through a live region
 
-`TypeScript` `Next.js` `Puck` `Prisma` `PostgreSQL` `axe-core`
+  It takes axe-core violations on the editor from 21 to 0.
+- **Pre-publish accessibility checker.** A pure function over the Puck page tree checks titles, alt text, heading order, vague link text and contrast. Contrast is measured against the real background, computed from design tokens with WCAG's luminance formula (4.5:1 for body text, 3:1 for large text). On SGA's real pages it caught 8 photos with no description, which axe-core reads as decorative and skips. Editors confirm before they publish a page with errors.
+- **Planning and hardening.** I wrote the team's Supabase-to-Neon database migration assessment, which costs two paths and six risks, and audited the app's security and dependencies.
+
+`TypeScript` `Next.js` `React` `Puck` `Prisma` `PostgreSQL` `Supabase` `axe-core` `Vitest`
 
 ### [Derivative Hedging via RL](https://github.com/shlok-p07/Reinforcement-Learning---Derivative-Hedging): can reinforcement learning out-hedge the classics?
 
