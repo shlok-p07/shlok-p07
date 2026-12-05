@@ -117,7 +117,7 @@ def doc(w, h, body, css, fonts, label):
         f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{w}" height="{h}" '
         f'viewBox="0 0 {w} {h}" role="img" aria-label="{escape(label)}">\n<style>\n{faces}\n'
         f'text{{font-family:"{SANS}",-apple-system,"Segoe UI",system-ui,sans-serif;}}\n'
-        f'.m{{font-family:"{MONO}",ui-monospace,"SF Mono",Menlo,Consolas,monospace;}}\n'
+        f'.m{{white-space:pre;font-family:"{MONO}",ui-monospace,"SF Mono",Menlo,Consolas,monospace;}}\n'
         f"{css}\n"
         "@media (prefers-reduced-motion: reduce){*{animation:none!important;}}\n"
         f"</style>\n{body}\n</svg>\n"
