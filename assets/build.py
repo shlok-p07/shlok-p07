@@ -117,7 +117,7 @@ def doc(w, h, body, css, fonts, label):
         f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{w}" height="{h}" '
         f'viewBox="0 0 {w} {h}" role="img" aria-label="{escape(label)}">\n<style>\n{faces}\n'
         f'text{{font-family:"{SANS}",-apple-system,"Segoe UI",system-ui,sans-serif;}}\n'
-        f'.m{{font-family:"{MONO}",ui-monospace,"SF Mono",Menlo,Consolas,monospace;}}\n'
+        f'.m{{white-space:pre;font-family:"{MONO}",ui-monospace,"SF Mono",Menlo,Consolas,monospace;}}\n'
         f"{css}\n"
         "@media (prefers-reduced-motion: reduce){*{animation:none!important;}}\n"
         f"</style>\n{body}\n</svg>\n"
@@ -201,7 +201,7 @@ def hero(site: Path, sans: Face, mono: Face) -> str:
 @keyframes show{{from{{opacity:0;}}}}
 .cover{{transform-box:fill-box;transform-origin:100% 50%;transform:scaleX(0);animation-name:type;animation-fill-mode:both;}}
 @keyframes type{{from{{transform:scaleX(1);}}to{{transform:scaleX(0);}}}}
-#caret{{animation:show 0.01s linear 5.95s both,blink 1.06s steps(1) 5.95s infinite;}}
+#caret{{animation:show 0.01s linear 6.25s both,blink 1.06s steps(1) 6.25s infinite;}}
 @keyframes blink{{50%{{opacity:0;}}}}
 """
     b = [f'<defs>{SHADOW}<clipPath id="screen"><rect width="{W}" height="{H}" rx="16"/></clipPath>'
@@ -260,9 +260,9 @@ def hero(site: Path, sans: Face, mono: Face) -> str:
     prompt = "shlok@os ~ %"
     cx = tx + 16 + (len(prompt) + 1) * adv
     script = [("in", "whoami", 2.95), ("out", "shlok: software engineer, backend + cloud + ML", 3.45),
-              ("in", "ls ~/projects", 3.85), ("out", "LevelEdge  PhishAware  NUHire  RL-Hedging", 4.6),
-              ("in", "open shlokpatel.tech", 5.0)]
-    y = ty + 38 + 26
+              ("in", "ls ~/projects", 3.85), ("out", "LevelEdge  PhishAware  NUHire", 4.6),
+              ("out", "SGA-CMS  NURateOn  RL-Hedging", 4.7), ("in", "open shlokpatel.tech", 5.15)]
+    y = ty + 38 + 24
     for kind, s, at in script:
         b.append(f'<g class="line" style="animation-delay:{at:.2f}s">')
         if kind == "in":
@@ -274,8 +274,8 @@ def hero(site: Path, sans: Face, mono: Face) -> str:
         else:
             b.append(t(tx + 16, y, s, "m out"))
         b.append("</g>")
-        y += 22
-    b.append(f'<rect id="caret" x="{end + 2:.1f}" y="{y - 22 - 12:.1f}" width="8" height="16" fill="{HOT}"/>')
+        y += 21
+    b.append(f'<rect id="caret" x="{end + 2:.1f}" y="{y - 21 - 12:.1f}" width="8" height="16" fill="{HOT}"/>')
     b.append("</g></g>")
 
     # dock: 48 px tiles, 6 px apart, 8 px in, as on the site
@@ -348,7 +348,7 @@ CARD_SHADOW = (  # small enough to end inside the image, so no edge shows on Git
 )
 
 
-def card(title, icon, visual, css, head, body, foot, label, sans, mono):
+def card(title, icon, visual, css, head, body, foot, label, sans, mono, go="repo ↗"):
     x, y, w, h = 12, 8, CW - 24, CH - 28
     out = [f"<defs>{CARD_SHADOW}</defs>", window(x, y, w, h, title, icon=icon), visual]
     ty = 228
@@ -357,12 +357,12 @@ def card(title, icon, visual, css, head, body, foot, label, sans, mono):
         out.append(t(x + 20, ty + 22 + i * 18, line, "p"))
     out.append(f'<line x1="{x + 20}" y1="{y + h - 32}" x2="{x + w - 20}" y2="{y + h - 32}" stroke="{HAIR}"/>')
     out.append(t(x + 20, y + h - 13, foot, "m f"))
-    out.append(t(x + w - 20, y + h - 13, "repo ↗", "go", "end"))
+    out.append(t(x + w - 20, y + h - 13, go, "go", "end"))
     out.append("</g>")
     for s in [head, *body]:
         width = sans.width(s, 16.5 if s == head else 13, 700 if s == head else 400)
         assert width < w - 40, (s, width)
-    assert mono.width(foot, 11) + sans.width("repo ↗", 12.5, 700) < w - 56, foot
+    assert mono.width(foot, 11) + sans.width(go, 12.5, 700) < w - 56, foot
     return doc(CW, CH, "\n".join(out), CARD_CSS + css, [(SANS, sans, "400 800"), (MONO, mono, "400 800")], label)
 
 
@@ -515,6 +515,91 @@ def hedging(site, sans, mono):
         sans, mono)
 
 
+def sga(site, sans, mono):
+    TEXTS.clear()
+    P = 9
+    checks = [("Image has no alt text", (44, 96, 92, 50)), ("Contrast 2.5:1, needs 4.5:1", (146, 104, 104, 9)),
+              ('Link text says "click here"', (146, 136, 56, 12))]
+    css = [loop(f"k{i}", 0.7 + i * 0.7, P - 1, P, "opacity:0;transform:translateX(6px)", "opacity:1;transform:translateX(0)") for i in range(3)]
+    css.append(loop("ask", 3.1, P - 1, P, "opacity:0;transform:scale(0.96)", "opacity:1;transform:scale(1)"))
+    css.append(".ask{transform-box:fill-box;transform-origin:50% 50%;}")
+    # the page being edited
+    v = [f'<rect x="32" y="62" width="230" height="134" rx="9" fill="#fff"/>',
+         f'<rect x="44" y="74" width="120" height="10" rx="3" fill="#1d1d1f"/>',
+         f'<rect x="44" y="96" width="92" height="50" rx="5" fill="#d2d2d7"/>',
+         '<path d="M56 136l14-16 10 10 8-7 12 13z" fill="#aeaeb2"/>',
+         f'<rect x="146" y="98" width="104" height="5" rx="2.5" fill="#86868b"/>',
+         f'<rect x="146" y="106" width="96" height="5" rx="2.5" fill="#d2d2d7"/>',
+         f'<rect x="146" y="114" width="100" height="5" rx="2.5" fill="#86868b"/>',
+         f'<rect x="146" y="122" width="70" height="5" rx="2.5" fill="#86868b"/>',
+         t(146, 145, "click here", "c", extra=' fill="#0066cc" text-decoration="underline"'),
+         f'<rect x="44" y="158" width="206" height="5" rx="2.5" fill="#86868b"/>',
+         f'<rect x="44" y="168" width="180" height="5" rx="2.5" fill="#86868b"/>']
+    # the Checks panel
+    v.append(f'<rect x="272" y="62" width="184" height="134" rx="9" fill="{RAISE}" stroke="{HAIR}"/>')
+    v.append(t(284, 82, "Checks", "sb"))
+    for i, (name, (bx, by, bw, bh)) in enumerate(checks):
+        y = 92 + i * 30
+        assert 296 + sans.width(name, 11, 600) < 452, name
+        v.append(f'<g class="k{i}"><rect x="{bx - 3}" y="{by - 3}" width="{bw + 6}" height="{bh + 6}" rx="4" fill="none" stroke="{NO}" stroke-width="1.6"/>'
+                 f'<rect x="280" y="{y}" width="168" height="24" rx="6" fill="rgba(255,105,97,0.12)"/>'
+                 f'<circle cx="290" cy="{y + 12}" r="3" fill="{NO}"/>' + t(298, y + 16, name, "c", extra=f' fill="{INK}"') + "</g>")
+    # publishing with errors asks first
+    v.append(f'<g class="ask"><rect x="58" y="150" width="186" height="40" rx="9" fill="{WIN}" stroke="{HAIR}" filter="url(#sh)"/>'
+             + t(151, 174, "3 errors. Publish anyway?", "sb", "middle")
+             + "</g>")
+    return card(
+        "SGA website", logo_img(site, "sga"), "\n".join(v), "".join(css),
+        "Problems flagged before a page goes live",
+        ["Lead engineer on the CMS replacing Student Government's",
+         "Squarespace site. My accessibility layer adds keyboard-only",
+         "editing and checks alt text, contrast, headings and links."],
+        "lead SWE · a11y · Next.js · Puck · in review",
+        "SGA website: lead software engineer on the Next.js and Puck CMS replacing Student Government's Squarespace site. "
+        "My accessibility layer, in review as PR 165, adds keyboard-only editing and a Checks panel that flags missing alt text, "
+        "low contrast, skipped headings and vague links, and asks before a page with errors is published.",
+        sans, mono, go="PR #165 ↗")
+
+
+def nurateon(site, sans, mono):
+    TEXTS.clear()
+    P = 9
+    srcs = ["DineOnCampus, live", "Scraper cache", "Saved on this device", "Bundled schedule"]
+    css = [loop("x0", 0.6, P - 1, P), loop("x1", 1.3, P - 1, P), loop("x2", 2.0, P - 1, P)]
+    css.append(loop("menu", 2.5, P - 1, P, "opacity:0;transform:translateY(6px)", "opacity:1;transform:translateY(0)"))
+    v = []
+    for i, name in enumerate(srcs):
+        y = 62 + i * 34
+        v.append(f'<rect x="32" y="{y}" width="200" height="28" rx="7" fill="{RAISE}" stroke="{HAIR}"/>')
+        v.append(t(44, y + 18.5, name, "sb", extra=' opacity="0.55"' if i == 3 else ""))
+        if i < 2:  # unreachable: struck through
+            v.append(f'<g class="x{i}"><rect x="32" y="{y}" width="200" height="28" rx="7" fill="rgba(255,105,97,0.1)" stroke="{NO}"/>'
+                     f'<path d="M212 {y + 9}l10 10M222 {y + 9}l-10 10" stroke="{NO}" stroke-width="1.8" stroke-linecap="round"/></g>')
+        elif i == 2:
+            v.append(f'<g class="x2"><rect x="32" y="{y}" width="200" height="28" rx="7" fill="rgba(48,209,88,0.12)" stroke="{OK}"/>'
+                     f'<path d="M211 {y + 14}l4 4 8-9" stroke="{OK}" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>')
+    # the menu it shows, labelled with where it came from
+    v.append(f'<g class="menu"><rect x="244" y="62" width="212" height="130" rx="9" fill="{RAISE}" stroke="{HAIR}"/>')
+    v.append(t(256, 84, "Stetson East", "sb") + t(444, 84, "Dinner", "m s", "end"))
+    label = "Saved copy, not live"
+    lw = sans.width(label, 11, 600) + 24
+    v.append(f'<rect x="256" y="94" width="{lw:.1f}" height="22" rx="11" fill="rgba(255,91,31,0.14)" stroke="{HOT}"/>'
+             f'<circle cx="267" cy="105" r="3" fill="{HOT}"/>' + t(275, 109, label, "c", extra=f' fill="{INK}"'))
+    for i, ww in enumerate([150, 124, 138]):
+        v.append(f'<rect x="256" y="{128 + i * 18}" width="{ww}" height="8" rx="4" fill="{RAISE2}"/>')
+    v.append("</g>")
+    return card(
+        "NURateOn", logo_img(site, "nudining"), "\n".join(v), "".join(css),
+        "Menus still load when the dining API is down",
+        ["Reads Northeastern's dining menus live, then falls back to",
+         "a scraper cache, the copy on the device and a bundled",
+         "schedule, and labels each page with which one it shows."],
+        "lead author · sole maintainer · React · Firebase",
+        "NURateOn: live menus for Northeastern's dining halls. When the live source is down it falls back to a scraper cache, "
+        "the copy saved on the device and a bundled schedule, and labels every page with which source it shows. Lead author and sole maintainer.",
+        sans, mono)
+
+
 # ---------- link pills ----------
 
 def pill(text, sans, solid=False, ext=False):
@@ -540,6 +625,8 @@ if __name__ == "__main__":
         "card-phishaware.svg": phishaware(site, sans, mono),
         "card-nuhire.svg": nuhire(site, sans, mono),
         "card-hedging.svg": hedging(site, sans, mono),
+        "card-sga.svg": sga(site, sans, mono),
+        "card-nurateon.svg": nurateon(site, sans, mono),
     }
     for name, (text, solid, ext) in {"pill-site.svg": ("Open ShlokOS", True, True), "pill-resume.svg": ("Resume", False, False),
                                      "pill-linkedin.svg": ("LinkedIn", False, True), "pill-email.svg": ("Email", False, False)}.items():
