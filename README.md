@@ -13,7 +13,7 @@
 </p>
 <p align="center">
 <a href="https://github.com/Oasis-NEU/NUHire"><img src="assets/card-nuhire.svg" width="49%" alt="NU Hire: a hiring simulation for Northeastern classes. Teams screen resumes, interview and negotiate an offer, while an AI screener scores resumes without seeing who sent them. Opens the code."></a>
-<a href="https://github.com/SGAOperations/website-development/pull/165"><img src="assets/card-sga.svg" width="49%" alt="SGA Website: the site Northeastern's Student Government will run on, with an editor that catches accessibility problems before a page goes live. My part is in review; opens the pull request."></a>
+<a href="https://github.com/SGAOperations/website-development/pull/165"><img src="assets/card-sga.svg" width="49%" alt="SGA Website: the site Northeastern's Student Government will run on. Its editor lets non-technical staff publish and update pages without touching code, and every update reaches the entire student body. Opens my pull request, which is in review."></a>
 </p>
 <p align="center">
 <a href="https://nu-dining.vercel.app/"><img src="assets/card-nurateon.svg" width="49%" alt="NURateOn: today's menus, hours and best-rated dishes at all three of Northeastern's dining halls, and it keeps working when the official dining site goes down. Opens today's menus."></a>
