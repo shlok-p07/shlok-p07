@@ -547,7 +547,7 @@ def sga(site, sans, mono):
     return card(
         "SGA website", logo_img(site, "sga"), "\n".join(v), "".join(css),
         'SGA Website',
-        ["The site Northeastern's Student Government will run", 'on, with an editor that catches accessibility problems', 'before a page goes live. My part of it is in review.'],
+        ["The site Northeastern's Student Government will run on.", 'Its editor lets staff publish and update pages without', 'touching code, and updates reach the entire student body.'],
         'lead SWE · Next.js · Puck',
         "SGA website: lead software engineer on the Next.js and Puck CMS replacing Student Government's Squarespace site. "
         "My accessibility layer, in review as PR 165, adds keyboard-only editing and a Checks panel that flags missing alt text, "
@@ -585,7 +585,7 @@ def nurateon(site, sans, mono):
     return card(
         "NURateOn", logo_img(site, "nudining"), "\n".join(v), "".join(css),
         'NURateOn',
-        ["Today's menus, hours and best-rated dishes at all three", "of Northeastern's dining halls, and it keeps working", 'when the official dining site goes down.'],
+        ['Lets Northeastern students see what every dining hall', "is serving and when it's open, rate dishes, vote on meals", 'and track nutrition, all before they walk over.'],
         'lead author · React · Firebase',
         "NURateOn: live menus for Northeastern's dining halls. When the live source is down it falls back to a scraper cache, "
         "the copy saved on the device and a bundled schedule, and labels every page with which source it shows. Lead author and sole maintainer.",
