@@ -8,16 +8,16 @@
 </p>
 
 <p align="center">
-<a href="https://github.com/krish1patel/LevelEdge"><img src="assets/card-leveledge.svg" width="49%" alt="LevelEdge: on record before the close it predicts. Each forecast is hash-chained to the one before, and an outside authority timestamps every batch (RFC 3161), so no forecast can be added or changed once its outcome exists. Co-maintainer: ledger, forecaster v2, AWS."></a>
-<a href="https://github.com/shlok-p07/Phish-Aware"><img src="assets/card-phishaware.svg" width="49%" alt="PhishAware: grades the cues each learner misses. Writes role-specific phishing across six channels. It runs on one AWS CDK stack, and CI fails if the template opens any port but 80 and 443, so the server has no SSH. Team lead, AWS infrastructure and ML."></a>
+<a href="https://leveledge.vercel.app/"><img src="assets/card-leveledge.svg" width="49%" alt="LevelEdge: tells you how likely a stock is to close above a price, and posts every forecast before the market answers, so its track record is one you can check for yourself. Opens the live site."></a>
+<a href="https://phish-aware.tech/"><img src="assets/card-phishaware.svg" width="49%" alt="PhishAware: phishing training that writes attacks aimed at your job, then shows which warning signs you missed. Opens the live site, free to start."></a>
 </p>
 <p align="center">
-<a href="https://github.com/Oasis-NEU/NUHire"><img src="assets/card-nuhire.svg" width="49%" alt="NU Hire: a raw resume can't reach the model. The Gemini client only takes StrippedText, a branded type that only the redactor makes, so sending contact details is a compile error, not a code-review catch. Lead of the AI resume screener; owns CI."></a>
-<a href="https://github.com/SGAOperations/website-development/pull/165"><img src="assets/card-sga.svg" width="49%" alt="SGA website: problems flagged before a page goes live. Lead engineer on the CMS replacing Student Government's Squarespace site. My accessibility layer, in review as pull request 165, adds keyboard-only editing and checks alt text, contrast, headings and link text, and asks before a page with errors is published."></a>
+<a href="https://github.com/Oasis-NEU/NUHire"><img src="assets/card-nuhire.svg" width="49%" alt="NU Hire: a hiring simulation for Northeastern classes. Teams screen resumes, interview and negotiate an offer, while an AI screener scores resumes without seeing who sent them. Opens the code."></a>
+<a href="https://github.com/SGAOperations/website-development/pull/165"><img src="assets/card-sga.svg" width="49%" alt="SGA Website: the site Northeastern's Student Government will run on, with an editor that catches accessibility problems before a page goes live. My part is in review; opens the pull request."></a>
 </p>
 <p align="center">
-<a href="https://github.com/Oasis-NEU/NuRateOn"><img src="assets/card-nurateon.svg" width="49%" alt="NURateOn: menus still load when the dining API is down. Reads Northeastern's dining menus live, then falls back to a scraper cache, the copy on the device and a bundled schedule, and labels each page with which one it shows. Lead author and sole maintainer."></a>
-<a href="https://github.com/shlok-p07/Reinforcement-Learning---Derivative-Hedging"><img src="assets/card-hedging.svg" width="49%" alt="RL option hedging: can reinforcement learning out-hedge delta hedging? No. PPO and SAC agents hedged a short call on SPY across 10,800 episodes, each comparison tested with a 10,000-resample paired bootstrap, and a 1997 closed-form hedge tied or beat both. The repo leads with that null result."></a>
+<a href="https://nu-dining.vercel.app/"><img src="assets/card-nurateon.svg" width="49%" alt="NURateOn: today's menus, hours and best-rated dishes at all three of Northeastern's dining halls, and it keeps working when the official dining site goes down. Opens today's menus."></a>
+<a href="https://github.com/shlok-p07/Reinforcement-Learning---Derivative-Hedging"><img src="assets/card-hedging.svg" width="49%" alt="RL Hedging: can reinforcement learning hedge options better than a formula from 1997? I ran 10,800 episodes to find out. It can't, and the study lays out the evidence. Opens the study."></a>
 </p>
 
 <details>
