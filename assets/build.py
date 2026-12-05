@@ -382,214 +382,233 @@ def logo_img(site, name, x=26, y=19, size=18):
             f'<image x="{x + (size - w * k) / 2:.1f}" y="{y + (size - h * k) / 2:.1f}" width="{w * k:.1f}" height="{h * k:.1f}" href="{uri}"/>')
 
 
-def leveledge(site, sans, mono):
+# ---------- system diagrams ----------
+# Each card's top half is the project's architecture, drawn like a design doc:
+# neutral nodes, thin arrows, dashed boundaries, and one orange packet that
+# walks the main path. Packets are SMIL, so .pkt is hidden for reduced motion.
+
+EDGE = "#636366"
+OVER = []  # labels wider than their node; the build fails if any
+
+
+class Diagram:
+    def __init__(self, sans, mono, period):
+        self.sans, self.mono, self.P = sans, mono, period
+        self.out, self.hops, self.n = [], [], 0
+
+    def group(self, x, y, w, h, label):
+        self.out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="rgba(255,255,255,0.02)" '
+                        f'stroke="rgba(255,255,255,0.22)" stroke-dasharray="4 3"/>')
+        self.out.append(t(x + 10, y + 14, label, "m gl"))
+
+    def node(self, x, y, w, h, title, sub=None, tag=None):
+        if self.sans.width(title, 11.5, 600) + 18 > w: OVER.append((title, round(self.sans.width(title, 11.5, 600) + 18), w))
+        self.out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="7" fill="{RAISE}" stroke="rgba(255,255,255,0.14)"/>')
+        if sub:
+            if self.mono.width(sub, 9.5) + 18 > w: OVER.append((sub, round(self.mono.width(sub, 9.5) + 18), w))
+            self.out.append(t(x + 9, y + h / 2 - 2, title, "nt") + t(x + 9, y + h / 2 + 11, sub, "m ns"))
+        else:
+            self.out.append(t(x + 9, y + h / 2 + 4, title, "nt"))
+        if tag:  # a small marker on the node's top edge, e.g. "in review"
+            tw = self.mono.width(tag, 9) + 12
+            self.out.append(f'<rect x="{x + w - tw - 6:.1f}" y="{y - 7}" width="{tw:.1f}" height="14" rx="7" fill="{WIN}" stroke="{HOT}"/>'
+                            + t(x + w - 6 - tw / 2, y + 3, tag, "m tg", "middle"))
+
+    def edge(self, d, label=None, at=None, hop=False, dashed=False):
+        self.n += 1
+        pid = f"e{self.n}"
+        dash = ' stroke-dasharray="3 3"' if dashed else ""
+        self.out.append(f'<path id="{pid}" d="{d}" fill="none" stroke="{EDGE}" stroke-width="1.3"{dash} marker-end="url(#ar)"/>')
+        if label:
+            lx, ly = at
+            lw = self.mono.width(label, 9.5) + 8
+            self.out.append(f'<rect x="{lx - lw / 2:.1f}" y="{ly - 8}" width="{lw:.1f}" height="13" rx="3" fill="{WIN}"/>'
+                            + t(lx, ly + 2, label, "m el", "middle"))
+        if hop:
+            self.hops.append(pid)
+
+    def note(self, x, y, s):
+        self.out.append(t(x, y, s, "m ns"))
+
+    def render(self):
+        """One packet per hop, each moving in its slot of the period, so the packet walks the path in order."""
+        k = len(self.hops)
+        slot = 0.8 / max(k, 1)
+        for i, pid in enumerate(self.hops):
+            a, b = 0.05 + i * slot, 0.05 + (i + 1) * slot - 0.01
+            e = 0.012
+            self.out.append(
+                f'<circle class="pkt" r="3.2" fill="{HOT}" opacity="0">'
+                f'<animateMotion dur="{self.P}s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;{a:.3f};{b:.3f};1">'
+                f'<mpath href="#{pid}"/></animateMotion>'
+                f'<animate attributeName="opacity" dur="{self.P}s" repeatCount="indefinite" values="0;0;1;1;0;0" '
+                f'keyTimes="0;{a:.3f};{a + e:.3f};{b - e:.3f};{b:.3f};1"/></circle>')
+        defs = (f'<defs><marker id="ar" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">'
+                f'<path d="M0 0.5L8 4L0 7.5z" fill="{EDGE}"/></marker></defs>')
+        return defs + "\n".join(self.out)
+
+
+DIAGRAM_CSS = f"""
+.nt{{font-size:11.5px;font-weight:600;fill:{INK};}}
+.ns{{font-size:9.5px;fill:{MUTED};}}
+.gl{{font-size:9.5px;fill:{MUTED};letter-spacing:0.02em;}}
+.el{{font-size:9.5px;fill:{OUT};}}
+.tg{{font-size:9px;fill:{HOT};}}
+@media (prefers-reduced-motion: reduce){{.pkt{{display:none;}}}}
+"""
+
+
+def d_leveledge(site, sans, mono):
     TEXTS.clear()
-    P = 9
-    css = [loop(f"b{i}", 0.3 + i * 0.45, P - 1, P) for i in range(4)]
-    css += [loop(f"l{i}", 0.6 + i * 0.45, P - 1, P) for i in range(3)]
-    css.append(loop("stamp", 2.4, P - 1, P, "opacity:0;transform:scale(1.25) rotate(-8deg)", "opacity:1;transform:scale(1) rotate(-8deg)"))
-    css.append(loop("close", 3.3, P - 1, P, "opacity:0;transform:translateX(18px)", "opacity:1;transform:translateX(0)"))
-    v = []
-    bx, by, bw, bh, gap = 34, 70, 76, 66, 18
+    d = Diagram(sans, mono, 6)
+    d.group(28, 54, 424, 68, "AWS · market scan after every weekday close")
+    d.node(40, 76, 96, 36, "EventBridge", "scheduler")
+    d.node(160, 76, 64, 36, "SQS", "queue")
+    d.node(248, 76, 82, 36, "Lambda", "5 workers")
+    d.node(354, 76, 88, 36, "DynamoDB", "forecasts")
+    d.edge("M136 94H157", hop=True)
+    d.edge("M224 94H245", hop=True)
+    d.edge("M330 94H351", hop=True)
+    d.group(28, 130, 424, 66, "public forecast ledger")
+    d.node(40, 152, 88, 36, "Forecast", "before close")
+    d.node(146, 152, 90, 36, "Hash chain", "links prev")
+    d.node(254, 152, 90, 36, "RFC 3161", "timestamp")
+    d.node(362, 152, 80, 36, "Ledger", "public")
+    d.edge("M128 170H143", hop=True)
+    d.edge("M236 170H251", hop=True)
+    d.edge("M344 170H359", hop=True)
+    return d.render()
+
+
+def d_phishaware(site, sans, mono):
+    TEXTS.clear()
+    d = Diagram(sans, mono, 6)
+    d.node(30, 104, 76, 36, "Learner", "browser")
+    d.group(122, 54, 330, 142, "EC2 Graviton · one CDK stack · ingress 80/443")
+    d.node(136, 104, 70, 36, "Caddy", "TLS")
+    d.node(228, 74, 92, 36, "Next.js", "web app")
+    d.node(228, 132, 92, 36, "FastAPI", "ML service")
+    d.node(344, 74, 96, 36, "MongoDB", "data")
+    d.node(344, 132, 96, 36, "S3", "model file")
+    d.edge("M106 122H133", hop=True)
+    d.edge("M206 116C216 116 216 92 225 92", hop=True)
+    d.edge("M274 110V129", hop=True)
+    d.edge("M320 92H341")
+    d.edge("M344 150H323", dashed=True)
+    d.note(136, 186, "no SSH: access through SSM Session Manager")
+    return d.render()
+
+
+def d_nuhire(site, sans, mono):
+    TEXTS.clear()
+    d = Diagram(sans, mono, 7)
+    d.node(30, 66, 76, 38, "Resume", "PDF upload")
+    d.node(124, 66, 96, 38, "Extract text", "on upload")
+    d.node(238, 66, 108, 38, "Keyword match", "score 0–100")
+    d.node(362, 66, 80, 38, "Results", "table")
+    d.node(124, 144, 116, 38, "stripContactInfo", "redactor")
+    d.node(338, 144, 104, 38, "Gemini", "explains score")
+    d.edge("M106 85H121", hop=True)
+    d.edge("M172 104V141", hop=True)
+    d.edge("M240 163H335", label="StrippedText", at=(288, 163), hop=True)
+    d.edge("M390 144V107", hop=True)
+    d.edge("M220 85H235")
+    d.edge("M346 85H359")
+    d.note(124, 200, "raw text can't reach Gemini: tsc fails (TS2345)")
+    return d.render()
+
+
+def d_sga(site, sans, mono):
+    TEXTS.clear()
+    d = Diagram(sans, mono, 7)
+    d.node(30, 70, 64, 38, "Staff", "no code")
+    d.node(112, 70, 96, 38, "Puck editor", "drag and drop")
+    d.node(226, 70, 102, 38, "Checks", "before publish", tag="in review")
+    d.node(346, 70, 96, 38, "Next.js", "renders pages")
+    d.node(226, 150, 102, 38, "PostgreSQL", "via Prisma")
+    d.node(346, 150, 96, 38, "Students", "read the site")
+    d.edge("M94 89H109", hop=True)
+    d.edge("M208 89H223", hop=True)
+    d.edge("M328 89H343", hop=True)
+    d.edge("M394 108V147", hop=True)
+    d.edge("M160 108V169H223", label="save", at=(184, 169))
+    d.edge("M300 150V128H362V111", label="read", at=(331, 128))
+    return d.render()
+
+
+def d_nurateon(site, sans, mono):
+    TEXTS.clear()
+    d = Diagram(sans, mono, 7)
+    srcs = [("DineOnCampus", "1 · live"), ("Scraper cache", "2 · fallback"), ("Device copy", "3 · fallback"), ("Schedule", "4 · bundled")]
+    for i, (a, b) in enumerate(srcs):
+        y = 58 + i * 37
+        d.node(30, y, 116, 31, a, b)
+    d.node(170, 108, 110, 38, "menu.js", "first that loads")
+    d.node(306, 66, 136, 38, "React app", "labels the source")
+    d.node(306, 150, 136, 38, "Firestore", "1 vote per dish")
     for i in range(4):
-        x = bx + i * (bw + gap)
-        v.append(f'<g class="b{i}"><rect x="{x}" y="{by}" width="{bw}" height="{bh}" rx="9" fill="{RAISE}" stroke="{HAIR}"/>')
-        v.append(t(x + 10, by + 20, f"#{i + 1}", "m c", extra=f' fill="{HOT}"'))
-        v.append(t(x + 10, by + 38, "forecast", "sb"))
-        v.append(t(x + 10, by + 55, "prev " + (f"h{i}" if i else "0"), "m s") + "</g>")
-        if i < 3:
-            lx = x + bw
-            v.append(f'<g class="l{i}" stroke="{MUTED}" stroke-width="1.5" fill="none"><path d="M{lx + 3} {by + bh / 2}h{gap - 7}"/>'
-                     f'<path d="M{lx + gap - 8} {by + bh / 2 - 4}l4 4-4 4"/></g>')
-    # the outside timestamp over the batch, then the close it predicts
-    v.append(f'<g class="stamp fb"><rect x="134" y="150" width="132" height="26" rx="6" fill="{WIN}" stroke="{HOT}" stroke-width="1.5"/>'
-             + t(200, 167.5, "RFC 3161 timestamp", "m c", "middle", f' fill="{HOT}"') + "</g>")
-    cx = 432
-    v.append(f'<g class="close"><path d="M{cx} 62v112" stroke="{INK}" stroke-width="1.5" stroke-dasharray="4 4"/>'
-             + t(cx - 8, 160, "market", "sb", "end") + t(cx - 8, 176, "close", "sb", "end") + "</g>")
-    return card(
-        "LevelEdge", logo_icon(site, "leveledge"), "\n".join(v), "".join(css),
-        'LevelEdge',
-        ['Tells you how likely a stock is to close above a price,', 'and posts every forecast before the market answers, so', 'its track record is one you can check for yourself.'],
-        'co-maintainer · Python · AWS',
-        "LevelEdge: every forecast is hash-chained to the one before and timestamped by an outside authority (RFC 3161) "
-        "before the market close it predicts, so the track record can't be edited. Co-maintainer: ledger, forecaster v2, AWS scan.",
-        sans, mono, go='Open the live site ↗')
+        y = 58 + i * 37 + 15.5
+        d.edge(f"M146 {y}C156 {y} 156 127 167 127", hop=(i == 0), dashed=(i > 0))
+    d.edge("M280 120Q292 92 303 87", hop=True)
+    d.edge("M374 104V147", label="votes", at=(374, 126), hop=True)
+    d.note(170, 200, "sign-in: verified @northeastern.edu only")
+    return d.render()
+
+
+def d_hedging(site, sans, mono):
+    TEXTS.clear()
+    d = Diagram(sans, mono, 7)
+    d.node(26, 110, 94, 38, "SPY data", "1,205 windows")
+    d.node(132, 110, 76, 38, "Gym env", "short call")
+    strats = [("PPO", "SB3"), ("SAC", "SB3"), ("Delta hedge", "Black-Scholes"), ("Whalley-Wilmott", "band")]
+    for i, (a, b) in enumerate(strats):
+        d.node(222, 58 + i * 37, 114, 31, a, b)
+    d.node(348, 84, 94, 38, "Bootstrap", "10,000 paired")
+    d.node(348, 150, 94, 38, "Verdict", "no RL edge")
+    d.edge("M120 129H129", hop=True)
+    for i in range(4):
+        y = 58 + i * 37 + 15.5
+        d.edge(f"M208 129C214 129 214 {y} 219 {y}", hop=(i == 0))
+        d.edge(f"M336 {y}C341 {y} 341 103 345 103", hop=(i == 0))
+    d.edge("M395 122V147", hop=True)
+    return d.render()
+
+
+
+def leveledge(site, sans, mono):
+    return card('LevelEdge', logo_icon(site, "leveledge"), d_leveledge(site, sans, mono), DIAGRAM_CSS, 'LevelEdge',
+                ['Tells you how likely a stock is to close above a price,', 'and posts every forecast before the market answers, so', 'its track record is one you can check for yourself.'],
+                'co-maintainer · Python · AWS', "The diagram shows its architecture.", sans, mono, go='Open the live site ↗')
 
 
 def phishaware(site, sans, mono):
-    TEXTS.clear()
-    P = 8
-    cues = [("Mismatched sender domain", 0.6), ("Urgency or pressure", 1.6), ("Suspicious link", 2.6)]
-    css = [loop(f"q{i}", at, P - 0.9, P) for i, (_, at) in enumerate(cues)]
-    css.append(loop("score", 3.6, P - 0.9, P, "opacity:0;transform:translateY(6px)", "opacity:1;transform:translateY(0)"))
-    v = [f'<rect x="32" y="62" width="244" height="120" rx="10" fill="#fff"/>']
-    v.append(t(46, 84, "IT Security", "c", extra=' fill="#1d1d1f"'))
-    v.append(t(46, 100, "it-support@accounts-verify-portal.com", "m tiny", extra=' fill="#6e6e73"'))
-    v.append(t(46, 124, "Action required: verify your", "c", extra=' fill="#1d1d1f"'))
-    v.append(t(46, 140, "account in 24 hours", "c", extra=' fill="#1d1d1f"'))
-    v.append(f'<rect x="46" y="152" width="122" height="20" rx="5" fill="#1f4fbf"/>' + t(107, 166, "Verify My Account →", "c", "middle", ' fill="#fff"'))
-    m = mono.width("x", 10)
-    pre = sans.width("account in ", 11, 600)
-    boxes = [(46 + 11 * m + 1, 90, 26 * m + 3, 14), (46 + pre, 129, sans.width("24 hours", 11, 600) + 4, 15), (43, 149, 128, 26)]
-    chip_y = [70, 104, 138]
-    for i, ((name, _), (bx, by, bw, bh)) in enumerate(zip(cues, boxes)):
-        v.append(f'<g class="q{i}"><rect x="{bx:.1f}" y="{by}" width="{bw:.1f}" height="{bh}" rx="4" fill="none" stroke="{HOT}" stroke-width="1.6"/>')
-        cw = sans.width(name, 11, 600) + 28
-        assert 284 + cw < 462, name
-        v.append(f'<rect x="284" y="{chip_y[i]}" width="{cw:.1f}" height="24" rx="12" fill="rgba(255,91,31,0.14)" stroke="{HOT}"/>'
-                 f'<circle cx="295" cy="{chip_y[i] + 12}" r="3" fill="{HOT}"/>' + t(303, chip_y[i] + 16, name, "c", extra=f' fill="{INK}"') + "</g>")
-    v.append(f'<g class="score">' + t(284, 186, "3 of 3 cues caught", "sb") + "</g>")
-    return card(
-        "PhishAware", logo_icon(site, "phishaware"), "\n".join(v), "".join(css),
-        'PhishAware',
-        ['Phishing training that writes attacks aimed at your job,', 'then shows which warning signs you missed. Start free', 'and find out which emails would have fooled you.'],
-        'team lead · AWS + ML',
-        "PhishAware: phishing training that writes role-specific attacks across six channels and grades the cues each learner "
-        "misses. One AWS CDK stack; CI fails if the template opens any port but 80 and 443, so the server has no SSH. Team lead, AWS and ML.",
-        sans, mono, go='Try it live ↗')
+    return card('PhishAware', logo_icon(site, "phishaware"), d_phishaware(site, sans, mono), DIAGRAM_CSS, 'PhishAware',
+                ['Phishing training that writes attacks aimed at your job,', 'then shows which warning signs you missed. Start free', 'and find out which emails would have fooled you.'],
+                'team lead · AWS + ML', "The diagram shows its architecture.", sans, mono, go='Try it live ↗')
 
 
 def nuhire(site, sans, mono):
-    TEXTS.clear()
-    P = 9
-    css = [loop(f"r{i}", 0.6 + i * 0.35, P - 1, P, "transform:scaleX(0)", "transform:scaleX(1)") for i in range(3)]
-    css.append(loop("arrow", 1.9, P - 1, P))
-    css.append(loop("err", 3.4, P - 1, P, "opacity:0;transform:translateY(6px)", "opacity:1;transform:translateY(0)"))
-    css.append(".r0,.r1,.r2{transform-box:fill-box;transform-origin:0 50%;}")
-    v = [f'<rect x="32" y="62" width="150" height="104" rx="9" fill="{RAISE}" stroke="{HAIR}"/>']
-    lines = [("Sample Candidate", "sb", 82), ("sample@example.edu", "m s", 99), ("(555) 010-0199", "m s", 115)]
-    for (s, cls, yy) in lines:
-        v.append(t(44, yy, s, cls))
-    for i, (s, cls, yy) in enumerate(lines):
-        w_ = (sans.width(s, 12, 600) if cls == "sb" else mono.width(s, 11)) + 6
-        v.append(f'<rect class="r{i}" x="41" y="{yy - 11}" width="{w_:.1f}" height="14" rx="3" fill="#000"/>')
-    for i, ww in enumerate([118, 96, 108]):
-        v.append(f'<rect x="44" y="{128 + i * 11}" width="{ww}" height="5" rx="2.5" fill="{RAISE2}"/>')
-    v.append(f'<g class="arrow"><path d="M190 114h26" stroke="{MUTED}" stroke-width="1.5"/><path d="M212 110l4 4-4 4" stroke="{MUTED}" stroke-width="1.5" fill="none"/>'
-             f'<rect x="224" y="100" width="104" height="28" rx="14" fill="rgba(48,209,88,0.14)" stroke="{OK}"/>' + t(276, 118.5, "StrippedText", "m c", "middle", f' fill="{INK}"')
-             + f'<path d="M334 114h22" stroke="{MUTED}" stroke-width="1.5"/><path d="M352 110l4 4-4 4" stroke="{MUTED}" stroke-width="1.5" fill="none"/>'
-             f'<rect x="364" y="100" width="76" height="28" rx="14" fill="{RAISE}" stroke="{HAIR}"/>' + t(402, 118.5, "Gemini", "sb", "middle") + "</g>")
-    v.append(f'<g class="err"><rect x="32" y="174" width="408" height="22" rx="6" fill="rgba(255,105,97,0.12)"/>'
-             + t(42, 189, "generate(prompt, rawText)", "m k") + t(430, 189, "TS2345: string ≠ StrippedText", "m c", "end", f' fill="{NO}"') + "</g>")
-    return card(
-        "NU Hire", logo_img(site, "nuhire"),
-        "\n".join(v), "".join(css),
-        'NU Hire',
-        ['A hiring simulation for Northeastern classes: teams', 'screen resumes, interview and negotiate an offer, while', 'an AI screener scores resumes without seeing who sent them.'],
-        'AI screener lead · TypeScript',
-        "NU Hire: the Gemini client only accepts StrippedText, a branded TypeScript type that only the contact-info redactor creates, "
-        "so passing a raw resume fails to compile (TS2345). Lead of the AI resume screener; owns CI and releases.",
-        sans, mono, go='Read the code ↗')
-
-
-def hedging(site, sans, mono):
-    TEXTS.clear()
-    P = 9
-    rows = [("PPO", "vs delta hedging", "no significant edge"), ("SAC", "vs delta hedging", "no significant edge"),
-            ("Whalley-Wilmott", "vs delta hedging", "as cheap, fewer trades")]
-    css = [loop(f"v{i}", 1.0 + i * 0.6, P - 1, P, "opacity:0;transform:translateX(-8px)", "opacity:1;transform:translateX(0)") for i in range(3)]
-    css.append(loop("no", 0.3, P - 1, P, "opacity:0;transform:scale(0.9)", "opacity:1;transform:scale(1)"))
-    css.append(".no{transform-box:fill-box;transform-origin:0 100%;}")
-    css.append(f".big{{font-size:64px;font-weight:800;letter-spacing:-0.04em;fill:{HOT};}}")
-    v = [t(32, 80, "Can RL out-hedge delta hedging?", "sb")]
-    v.append(f'<g class="no">' + t(28, 156, "No.", "m big") + "</g>")
-    for i, (a, b_, c) in enumerate(rows):
-        y = 94 + i * 34
-        v.append(f'<g class="v{i}"><rect x="152" y="{y}" width="292" height="28" rx="7" fill="{RAISE}" stroke="{HAIR}"/>')
-        assert sans.width(a, 12, 600) + mono.width(c, 11) + 36 < 292, a
-        v.append(t(164, y + 18.5, a, "sb") + t(432, y + 18.5, c, "m c", "end", f' fill="{OK if i == 2 else MUTED}"') + "</g>")
-    v.append(t(152, 206, "10,000-resample paired bootstrap", "m s"))
-    return card(
-        "RL option hedging", f'<path d="M26 37l5-6 4 3 4-7 5 4M26 40h18" transform="translate(0 -2)" fill="none" stroke="{MUTED}" stroke-width="1.5" stroke-linejoin="round"/>',
-        "\n".join(v), "".join(css),
-        'RL Hedging',
-        ['Can reinforcement learning hedge options better than', 'a formula from 1997? I ran 10,800 episodes to find out.', "It can't, and the study lays out the evidence."],
-        'independent study · PyTorch',
-        "RL option hedging: can reinforcement learning out-hedge delta hedging? No. PPO and SAC showed no significant edge across "
-        "10,800 episodes under a 10,000-resample paired bootstrap; the Whalley-Wilmott band was as cheap with far fewer trades.",
-        sans, mono, go='Read the study ↗')
+    return card('NU Hire', logo_img(site, "nuhire"), d_nuhire(site, sans, mono), DIAGRAM_CSS, 'NU Hire',
+                ['A hiring simulation for Northeastern classes: teams', 'screen resumes, interview and negotiate an offer, while', 'an AI screener scores resumes without seeing who sent them.'],
+                'AI screener lead · TypeScript', "The diagram shows its architecture.", sans, mono, go='Read the code ↗')
 
 
 def sga(site, sans, mono):
-    TEXTS.clear()
-    P = 9
-    checks = [("Image has no alt text", (44, 96, 92, 50)), ("Contrast 2.5:1, needs 4.5:1", (146, 104, 104, 9)),
-              ('Link text says "click here"', (146, 136, 56, 12))]
-    css = [loop(f"k{i}", 0.7 + i * 0.7, P - 1, P, "opacity:0;transform:translateX(6px)", "opacity:1;transform:translateX(0)") for i in range(3)]
-    css.append(loop("ask", 3.1, P - 1, P, "opacity:0;transform:scale(0.96)", "opacity:1;transform:scale(1)"))
-    css.append(".ask{transform-box:fill-box;transform-origin:50% 50%;}")
-    # the page being edited
-    v = [f'<rect x="32" y="62" width="230" height="134" rx="9" fill="#fff"/>',
-         f'<rect x="44" y="74" width="120" height="10" rx="3" fill="#1d1d1f"/>',
-         f'<rect x="44" y="96" width="92" height="50" rx="5" fill="#d2d2d7"/>',
-         '<path d="M56 136l14-16 10 10 8-7 12 13z" fill="#aeaeb2"/>',
-         f'<rect x="146" y="98" width="104" height="5" rx="2.5" fill="#86868b"/>',
-         f'<rect x="146" y="106" width="96" height="5" rx="2.5" fill="#d2d2d7"/>',
-         f'<rect x="146" y="114" width="100" height="5" rx="2.5" fill="#86868b"/>',
-         f'<rect x="146" y="122" width="70" height="5" rx="2.5" fill="#86868b"/>',
-         t(146, 145, "click here", "c", extra=' fill="#0066cc" text-decoration="underline"'),
-         f'<rect x="44" y="158" width="206" height="5" rx="2.5" fill="#86868b"/>',
-         f'<rect x="44" y="168" width="180" height="5" rx="2.5" fill="#86868b"/>']
-    # the Checks panel
-    v.append(f'<rect x="272" y="62" width="184" height="134" rx="9" fill="{RAISE}" stroke="{HAIR}"/>')
-    v.append(t(284, 82, "Checks", "sb"))
-    for i, (name, (bx, by, bw, bh)) in enumerate(checks):
-        y = 92 + i * 30
-        assert 296 + sans.width(name, 11, 600) < 452, name
-        v.append(f'<g class="k{i}"><rect x="{bx - 3}" y="{by - 3}" width="{bw + 6}" height="{bh + 6}" rx="4" fill="none" stroke="{NO}" stroke-width="1.6"/>'
-                 f'<rect x="280" y="{y}" width="168" height="24" rx="6" fill="rgba(255,105,97,0.12)"/>'
-                 f'<circle cx="290" cy="{y + 12}" r="3" fill="{NO}"/>' + t(298, y + 16, name, "c", extra=f' fill="{INK}"') + "</g>")
-    # publishing with errors asks first
-    v.append(f'<g class="ask"><rect x="58" y="150" width="186" height="40" rx="9" fill="{WIN}" stroke="{HAIR}" filter="url(#sh)"/>'
-             + t(151, 174, "3 errors. Publish anyway?", "sb", "middle")
-             + "</g>")
-    return card(
-        "SGA website", logo_img(site, "sga"), "\n".join(v), "".join(css),
-        'SGA Website',
-        ["The site Northeastern's Student Government will run on.", 'Its editor lets staff publish and update pages without', 'touching code, and updates reach the entire student body.'],
-        'lead SWE · Next.js · Puck',
-        "SGA website: lead software engineer on the Next.js and Puck CMS replacing Student Government's Squarespace site. "
-        "My accessibility layer, in review as PR 165, adds keyboard-only editing and a Checks panel that flags missing alt text, "
-        "low contrast, skipped headings and vague links, and asks before a page with errors is published.",
-        sans, mono, go='See the PR ↗')
+    return card('SGA website', logo_img(site, "sga"), d_sga(site, sans, mono), DIAGRAM_CSS, 'SGA Website',
+                ["The site Northeastern's Student Government will run on.", 'Its editor lets staff publish and update pages without', 'touching code, and updates reach the entire student body.'],
+                'lead SWE · Next.js · Puck', "The diagram shows its architecture.", sans, mono, go='See the PR ↗')
 
 
 def nurateon(site, sans, mono):
-    TEXTS.clear()
-    P = 9
-    srcs = ["DineOnCampus, live", "Scraper cache", "Saved on this device", "Bundled schedule"]
-    css = [loop("x0", 0.6, P - 1, P), loop("x1", 1.3, P - 1, P), loop("x2", 2.0, P - 1, P)]
-    css.append(loop("menu", 2.5, P - 1, P, "opacity:0;transform:translateY(6px)", "opacity:1;transform:translateY(0)"))
-    v = []
-    for i, name in enumerate(srcs):
-        y = 62 + i * 34
-        v.append(f'<rect x="32" y="{y}" width="200" height="28" rx="7" fill="{RAISE}" stroke="{HAIR}"/>')
-        v.append(t(44, y + 18.5, name, "sb", extra=' opacity="0.55"' if i == 3 else ""))
-        if i < 2:  # unreachable: struck through
-            v.append(f'<g class="x{i}"><rect x="32" y="{y}" width="200" height="28" rx="7" fill="rgba(255,105,97,0.1)" stroke="{NO}"/>'
-                     f'<path d="M212 {y + 9}l10 10M222 {y + 9}l-10 10" stroke="{NO}" stroke-width="1.8" stroke-linecap="round"/></g>')
-        elif i == 2:
-            v.append(f'<g class="x2"><rect x="32" y="{y}" width="200" height="28" rx="7" fill="rgba(48,209,88,0.12)" stroke="{OK}"/>'
-                     f'<path d="M211 {y + 14}l4 4 8-9" stroke="{OK}" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>')
-    # the menu it shows, labelled with where it came from
-    v.append(f'<g class="menu"><rect x="244" y="62" width="212" height="130" rx="9" fill="{RAISE}" stroke="{HAIR}"/>')
-    v.append(t(256, 84, "Stetson East", "sb") + t(444, 84, "Dinner", "m s", "end"))
-    label = "Saved copy, not live"
-    lw = sans.width(label, 11, 600) + 24
-    v.append(f'<rect x="256" y="94" width="{lw:.1f}" height="22" rx="11" fill="rgba(255,91,31,0.14)" stroke="{HOT}"/>'
-             f'<circle cx="267" cy="105" r="3" fill="{HOT}"/>' + t(275, 109, label, "c", extra=f' fill="{INK}"'))
-    for i, ww in enumerate([150, 124, 138]):
-        v.append(f'<rect x="256" y="{128 + i * 18}" width="{ww}" height="8" rx="4" fill="{RAISE2}"/>')
-    v.append("</g>")
-    return card(
-        "NURateOn", logo_img(site, "nudining"), "\n".join(v), "".join(css),
-        'NURateOn',
-        ['Lets Northeastern students see what every dining hall', "is serving and when it's open, rate dishes, vote on meals", 'and track nutrition, all before they walk over.'],
-        'lead author · React · Firebase',
-        "NURateOn: live menus for Northeastern's dining halls. When the live source is down it falls back to a scraper cache, "
-        "the copy saved on the device and a bundled schedule, and labels every page with which source it shows. Lead author and sole maintainer.",
-        sans, mono, go="See today's menus ↗")
+    return card('NURateOn', logo_img(site, "nudining"), d_nurateon(site, sans, mono), DIAGRAM_CSS, 'NURateOn',
+                ['Lets Northeastern students see what every dining hall', "is serving and when it's open, rate dishes, vote on meals", 'and track nutrition, all before they walk over.'],
+                'lead author · React · Firebase', "The diagram shows its architecture.", sans, mono, go="See today's menus ↗")
+
+
+def hedging(site, sans, mono):
+    return card('RL option hedging', f'<path d="M26 37l5-6 4 3 4-7 5 4M26 40h18" transform="translate(0 -2)" fill="none" stroke="{MUTED}" stroke-width="1.5" stroke-linejoin="round"/>', d_hedging(site, sans, mono), DIAGRAM_CSS, 'RL Hedging',
+                ['Can reinforcement learning hedge options better than', 'a formula from 1997? I ran 10,800 episodes to find out.', "It can't, and the study lays out the evidence."],
+                'independent study · PyTorch', "The diagram shows its architecture.", sans, mono, go='Read the study ↗')
 
 
 # ---------- link pills ----------
@@ -623,6 +642,7 @@ if __name__ == "__main__":
     for name, (text, solid, ext) in {"pill-site.svg": ("Open ShlokOS", True, True), "pill-resume.svg": ("Resume", False, False),
                                      "pill-linkedin.svg": ("LinkedIn", False, True), "pill-email.svg": ("Email", False, False)}.items():
         files[name] = pill(text, sans, solid, ext)[0]
+    assert not OVER, OVER
     for name, svg in files.items():
         (HERE / name).write_text(svg)
         print(f"{name:22} {len(svg.encode()) // 1024:4} KB")
