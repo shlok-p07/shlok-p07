@@ -317,14 +317,14 @@ def hero(site: Path, sans: Face, mono: Face) -> str:
 
 # ---------- project windows ----------
 
-CW, CH = 480, 352  # each card; the window sits inside with room for its shadow
+CW, CH = 480, 384  # each card; the window sits inside with room for its shadow
 
 CARD_CSS = f"""
 .tt{{font-size:14px;font-weight:600;fill:{INK};}}
-.h{{font-size:16.5px;font-weight:700;fill:{INK};letter-spacing:-0.005em;}}
-.p{{font-size:13px;fill:{MUTED};}}
+.h{{font-size:24px;font-weight:800;fill:{INK};letter-spacing:-0.015em;}}
+.p{{font-size:14px;fill:{OUT};}}
 .f{{font-size:11px;fill:{MUTED};}}
-.go{{font-size:12.5px;font-weight:700;fill:{HOT};}}
+.go{{font-size:12.5px;font-weight:700;fill:#000;}}
 .s{{font-size:11px;fill:{MUTED};}}
 .tiny{{font-size:10px;}}
 .sb{{font-size:12px;font-weight:600;fill:{INK};}}
@@ -348,22 +348,26 @@ CARD_SHADOW = (  # small enough to end inside the image, so no edge shows on Git
 )
 
 
-def card(title, icon, visual, css, head, body, foot, label, sans, mono, go="repo ↗"):
+def card(title, icon, visual, css, name, hook, foot, label, sans, mono, go):
+    """A project window: the animation on top, then the project's name, a hook in plain words, and a button."""
     x, y, w, h = 12, 8, CW - 24, CH - 28
     out = [f"<defs>{CARD_SHADOW}</defs>", window(x, y, w, h, title, icon=icon), visual]
-    ty = 228
-    out.append(t(x + 20, ty, head, "h"))
-    for i, line in enumerate(body):
-        out.append(t(x + 20, ty + 22 + i * 18, line, "p"))
-    out.append(f'<line x1="{x + 20}" y1="{y + h - 32}" x2="{x + w - 20}" y2="{y + h - 32}" stroke="{HAIR}"/>')
-    out.append(t(x + 20, y + h - 13, foot, "m f"))
-    out.append(t(x + w - 20, y + h - 13, go, "go", "end"))
+    out.append(t(x + 20, 240, name, "h"))
+    for i, line in enumerate(hook):
+        out.append(t(x + 20, 264 + i * 20, line, "p"))
+    bw = sans.width(go, 12.5, 700) + 30
+    by = y + h - 42
+    out.append(f'<rect x="{x + w - 20 - bw:.1f}" y="{by}" width="{bw:.1f}" height="28" rx="14" fill="{HOT}"/>')
+    out.append(t(x + w - 20 - bw / 2, by + 18.5, go, "go", "middle"))
+    out.append(t(x + 20, by + 18.5, foot, "m f"))
     out.append("</g>")
-    for s in [head, *body]:
-        width = sans.width(s, 16.5 if s == head else 13, 700 if s == head else 400)
-        assert width < w - 40, (s, width)
-    assert mono.width(foot, 11) + sans.width(go, 12.5, 700) < w - 56, foot
-    return doc(CW, CH, "\n".join(out), CARD_CSS + css, [(SANS, sans, "400 800"), (MONO, mono, "400 800")], label)
+    assert sans.width(name, 24, 800) < w - 40, name
+    for line in hook:
+        assert sans.width(line, 14) < w - 40, (line, sans.width(line, 14))
+    assert len(hook) <= 3 and 264 + (len(hook) - 1) * 20 + 6 < by, name
+    assert mono.width(foot, 11) + bw + 12 < w - 40, foot
+    return doc(CW, CH, "\n".join(out), CARD_CSS + css, [(SANS, sans, "400 800"), (MONO, mono, "400 800")],
+               f"{name}: {' '.join(hook)} {label}")
 
 
 def logo_icon(site, name, x=26, y=19, size=18):
@@ -405,14 +409,12 @@ def leveledge(site, sans, mono):
              + t(cx - 8, 160, "market", "sb", "end") + t(cx - 8, 176, "close", "sb", "end") + "</g>")
     return card(
         "LevelEdge", logo_icon(site, "leveledge"), "\n".join(v), "".join(css),
-        "On record before the close it predicts",
-        ["Each forecast is hash-chained to the one before, and an",
-         "outside authority timestamps every batch, so no forecast",
-         "can be added or changed once its outcome exists."],
-        "co-maintainer · ledger · forecaster v2 · AWS",
+        'LevelEdge',
+        ['Tells you how likely a stock is to close above a price,', 'and posts every forecast before the market answers, so', 'its track record is one you can check for yourself.'],
+        'co-maintainer · Python · AWS',
         "LevelEdge: every forecast is hash-chained to the one before and timestamped by an outside authority (RFC 3161) "
         "before the market close it predicts, so the track record can't be edited. Co-maintainer: ledger, forecaster v2, AWS scan.",
-        sans, mono)
+        sans, mono, go='Open the live site ↗')
 
 
 def phishaware(site, sans, mono):
@@ -440,14 +442,12 @@ def phishaware(site, sans, mono):
     v.append(f'<g class="score">' + t(284, 186, "3 of 3 cues caught", "sb") + "</g>")
     return card(
         "PhishAware", logo_icon(site, "phishaware"), "\n".join(v), "".join(css),
-        "Grades the cues each learner misses",
-        ["Writes role-specific phishing across six channels. It runs",
-         "on one AWS CDK stack, and CI fails if the template opens",
-         "any port but 80 and 443, so the server has no SSH."],
-        "team lead · AWS infra + ML · CDK · FastAPI",
+        'PhishAware',
+        ['Phishing training that writes attacks aimed at your job,', 'then shows which warning signs you missed. Start free', 'and find out which emails would have fooled you.'],
+        'team lead · AWS + ML',
         "PhishAware: phishing training that writes role-specific attacks across six channels and grades the cues each learner "
         "misses. One AWS CDK stack; CI fails if the template opens any port but 80 and 443, so the server has no SSH. Team lead, AWS and ML.",
-        sans, mono)
+        sans, mono, go='Try it live ↗')
 
 
 def nuhire(site, sans, mono):
@@ -475,14 +475,12 @@ def nuhire(site, sans, mono):
     return card(
         "NU Hire", logo_img(site, "nuhire"),
         "\n".join(v), "".join(css),
-        "A raw resume can't reach the model",
-        ["The Gemini client only takes StrippedText, a branded type",
-         "that only the redactor makes, so sending contact details",
-         "is a compile error, not a code-review catch."],
-        "lead, AI resume screener · TypeScript · CI",
+        'NU Hire',
+        ['A hiring simulation for Northeastern classes: teams', 'screen resumes, interview and negotiate an offer, while', 'an AI screener scores resumes without seeing who sent them.'],
+        'AI screener lead · TypeScript',
         "NU Hire: the Gemini client only accepts StrippedText, a branded TypeScript type that only the contact-info redactor creates, "
         "so passing a raw resume fails to compile (TS2345). Lead of the AI resume screener; owns CI and releases.",
-        sans, mono)
+        sans, mono, go='Read the code ↗')
 
 
 def hedging(site, sans, mono):
@@ -505,14 +503,12 @@ def hedging(site, sans, mono):
     return card(
         "RL option hedging", f'<path d="M26 37l5-6 4 3 4-7 5 4M26 40h18" transform="translate(0 -2)" fill="none" stroke="{MUTED}" stroke-width="1.5" stroke-linejoin="round"/>',
         "\n".join(v), "".join(css),
-        "A null result, shipped as the headline",
-        ["PPO and SAC agents hedged a short call on SPY across",
-         "10,800 episodes, and a 1997 closed-form hedge tied or",
-         "beat both. The repo leads with that null result."],
-        "independent study · PyTorch · SB3 · Streamlit",
+        'RL Hedging',
+        ['Can reinforcement learning hedge options better than', 'a formula from 1997? I ran 10,800 episodes to find out.', "It can't, and the study lays out the evidence."],
+        'independent study · PyTorch',
         "RL option hedging: can reinforcement learning out-hedge delta hedging? No. PPO and SAC showed no significant edge across "
         "10,800 episodes under a 10,000-resample paired bootstrap; the Whalley-Wilmott band was as cheap with far fewer trades.",
-        sans, mono)
+        sans, mono, go='Read the study ↗')
 
 
 def sga(site, sans, mono):
@@ -550,15 +546,13 @@ def sga(site, sans, mono):
              + "</g>")
     return card(
         "SGA website", logo_img(site, "sga"), "\n".join(v), "".join(css),
-        "Problems flagged before a page goes live",
-        ["Lead engineer on the CMS replacing Student Government's",
-         "Squarespace site. My accessibility layer adds keyboard-only",
-         "editing and checks alt text, contrast, headings and links."],
-        "lead SWE · a11y · Next.js · Puck · in review",
+        'SGA Website',
+        ["The site Northeastern's Student Government will run", 'on, with an editor that catches accessibility problems', 'before a page goes live. My part of it is in review.'],
+        'lead SWE · Next.js · Puck',
         "SGA website: lead software engineer on the Next.js and Puck CMS replacing Student Government's Squarespace site. "
         "My accessibility layer, in review as PR 165, adds keyboard-only editing and a Checks panel that flags missing alt text, "
         "low contrast, skipped headings and vague links, and asks before a page with errors is published.",
-        sans, mono, go="PR #165 ↗")
+        sans, mono, go='See the PR ↗')
 
 
 def nurateon(site, sans, mono):
@@ -590,14 +584,12 @@ def nurateon(site, sans, mono):
     v.append("</g>")
     return card(
         "NURateOn", logo_img(site, "nudining"), "\n".join(v), "".join(css),
-        "Menus still load when the dining API is down",
-        ["Reads Northeastern's dining menus live, then falls back to",
-         "a scraper cache, the copy on the device and a bundled",
-         "schedule, and labels each page with which one it shows."],
-        "lead author · sole maintainer · React · Firebase",
+        'NURateOn',
+        ["Today's menus, hours and best-rated dishes at all three", "of Northeastern's dining halls, and it keeps working", 'when the official dining site goes down.'],
+        'lead author · React · Firebase',
         "NURateOn: live menus for Northeastern's dining halls. When the live source is down it falls back to a scraper cache, "
         "the copy saved on the device and a bundled schedule, and labels every page with which source it shows. Lead author and sole maintainer.",
-        sans, mono)
+        sans, mono, go="See today's menus ↗")
 
 
 # ---------- link pills ----------
