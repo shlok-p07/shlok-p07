@@ -1,16 +1,16 @@
-# Shlok Patel
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg">
+  <img alt="Shlok Patel, software engineer: backend, cloud and applied ML. Northeastern, CS and FinTech, class of 2029. Software engineering co-op at Travelers from January 2027. Open to Summer 2027 internships. shlokpatel.tech" src="assets/header-light.svg" width="100%">
+</picture>
 
-Backend and cloud engineering, mostly for ML and finance. CS + FinTech at Northeastern; software engineering co-op at Travelers from January 2027.
+[Portfolio](https://www.shlokpatel.tech) · [Resume](https://www.shlokpatel.tech/Shlok_Patel_Resume.pdf) · [LinkedIn](https://www.linkedin.com/in/-shlokpatel)&nbsp;·&nbsp;[patel.s15@northeastern.edu](mailto:patel.s15@northeastern.edu)
 
-[shlokpatel.tech](https://www.shlokpatel.tech) · [Resume](https://www.shlokpatel.tech/Shlok_Patel_Resume.pdf) · [LinkedIn](https://www.linkedin.com/in/-shlokpatel) · [patel.s15@northeastern.edu](mailto:patel.s15@northeastern.edu)
+### What my code guarantees, and where to check
 
-- **[LevelEdge](https://github.com/krish1patel/LevelEdge)** forecasts the chance a price closes above a level, and commits every forecast to a public hash-chained ledger before the outcome exists. I rebuilt the forecaster and built the daily AWS market scan. [Ledger](https://github.com/krish1patel/LevelEdge/blob/main/docs/forecast-ledger.md) · [Live](https://leveledge.vercel.app)
-- **[PhishAware](https://github.com/shlok-p07/Phish-Aware)** trains people against phishing written for their own role. I own the AWS infrastructure, one CDK stack on a single Graviton instance, and the scoring model. [Live](https://phish-aware.tech)
-- **[NUHire](https://github.com/Oasis-NEU/NUHire)** runs a live hiring simulation in Northeastern's Intro to Co-op course. I lead the AI resume screener: contact details are removed before a resume can reach the model, the type system enforces it, and scoring keeps working when the model is down.
-- **[SGA Website](https://github.com/SGAOperations/website-development)** replaces Student Government's Squarespace site with its own CMS. I'm the lead engineer, and I built the editor's [accessibility layer](https://github.com/SGAOperations/website-development/pull/165).
-- **[NURateOn](https://github.com/Oasis-NEU/NuRateOn)** shows live menus, hours and dish rankings for Northeastern's dining halls, and keeps loading menus when its scraper is down. I'm its lead author and maintain it. [Live](https://nu-dining.vercel.app)
-- **[RL Hedging](https://github.com/shlok-p07/Reinforcement-Learning---Derivative-Hedging)** asks whether reinforcement learning out-hedges delta hedging. It doesn't, and the README shows why, including an agent that learned to game its own reward. [Dashboard](https://reinforcementlearning-terminal.streamlit.app/)
+- **A forecast counts only if it was on record before the close it predicts.** [LevelEdge](https://github.com/krish1patel/LevelEdge) hash-chains every forecast, and an outside authority timestamps each batch (RFC 3161). [Ledger spec&nbsp;↗](https://github.com/krish1patel/LevelEdge/blob/fe5488afd57870e61971b521f9bcaf8b81be64ac/docs/forecast-ledger.md?plain=1#L34-L36)
+- **A raw resume can't reach the model.** [NUHire](https://github.com/Oasis-NEU/NUHire)'s Gemini client only takes `StrippedText`, a branded type that only the redactor makes, so the mistake won't compile. [gemini.ts&nbsp;↗](https://github.com/Oasis-NEU/NUHire/blob/cfdffd4670c8d02c070e1f4a05649b9c0a792d25/api/src/config/gemini.ts#L3-L12)
+- **The training server has no SSH port.** [PhishAware](https://github.com/shlok-p07/Phish-Aware) is one CDK stack, and CI fails if its template opens anything but 80 and 443. [stack.check.ts&nbsp;↗](https://github.com/shlok-p07/Phish-Aware/blob/0f0bc32cdcf0c8a2864560dce6a0e6ee224fcd98/infra/test/stack.check.ts#L52-L60)
+- **Menus still load when the dining API is down, and say they aren't live.** [NURateOn](https://github.com/Oasis-NEU/NuRateOn) falls back to the scraper's copy, then the browser's last copy, and labels which it shows. [menu.js&nbsp;↗](https://github.com/Oasis-NEU/NuRateOn/blob/73038d1bce8eb116baa7e0f24c6fb9659b55089c/front-end/src/data/menu.js#L1-L12)
+- **A null result ships as a null result.** [RL Hedging](https://github.com/shlok-p07/Reinforcement-Learning---Derivative-Hedging) shows with paired-bootstrap tests that a 1997 closed-form hedge ties or beats both RL agents. [Results&nbsp;↗](https://github.com/shlok-p07/Reinforcement-Learning---Derivative-Hedging/blob/b4926f04a276ed7c51d4c0126009fb63229d2d0f/README.md?plain=1#L209-L312)
 
-**Research:** detecting Parkinson's from phone sensors by fusing voice, tapping and gait, with cross-validation grouped by subject so no one is in both training and test data. The fusion gain isn't significant yet, and I report it that way. Posters accepted at WiCyS 2027 and SIGCSE TS 2027.
-
-**Also built:** a QR check-in app for the lab I TA, [Aether](https://aether-ten-xi.vercel.app) (a music app built from your own listening), and [ShlokOS](https://www.shlokpatel.tech), my portfolio as a small desktop whose apps run the projects above.
+**Research:** Parkinson's detection from phone voice, tapping and gait (paper in progress) · co-author of a study of AI coding tools in CS education (SIGCSE&nbsp;TS&nbsp;2027)
