@@ -16,7 +16,7 @@
 <a href="https://github.com/SGAOperations/website-development/pull/165"><img src="assets/card-sga.svg" width="49%" alt="SGA Website: the site Northeastern's Student Government will run on. Its editor lets non-technical staff publish and update pages without touching code, and every update reaches the entire student body. Opens my pull request, which is in review."></a>
 </p>
 <p align="center">
-<a href="https://nu-dining.vercel.app/"><img src="assets/card-nurateon.svg" width="49%" alt="NURateOn: today's menus, hours and best-rated dishes at all three of Northeastern's dining halls, and it keeps working when the official dining site goes down. Opens today's menus."></a>
+<a href="https://nu-dining.vercel.app/"><img src="assets/card-nurateon.svg" width="49%" alt="NURateOn: lets Northeastern students see what every dining hall is serving and when it's open, rate dishes, vote on meals and track nutrition, all before they walk over. Opens today's menus."></a>
 <a href="https://github.com/shlok-p07/Reinforcement-Learning---Derivative-Hedging"><img src="assets/card-hedging.svg" width="49%" alt="RL Hedging: can reinforcement learning hedge options better than a formula from 1997? I ran 10,800 episodes to find out. It can't, and the study lays out the evidence. Opens the study."></a>
 </p>
 

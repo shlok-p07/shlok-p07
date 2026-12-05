@@ -585,7 +585,7 @@ def nurateon(site, sans, mono):
     return card(
         "NURateOn", logo_img(site, "nudining"), "\n".join(v), "".join(css),
         'NURateOn',
-        ["Today's menus, hours and best-rated dishes at all three", "of Northeastern's dining halls, and it keeps working", 'when the official dining site goes down.'],
+        ['Lets Northeastern students see what every dining hall', "is serving and when it's open, rate dishes, vote on meals", 'and track nutrition, all before they walk over.'],
         'lead author · React · Firebase',
         "NURateOn: live menus for Northeastern's dining halls. When the live source is down it falls back to a scraper cache, "
         "the copy saved on the device and a bundled schedule, and labels every page with which source it shows. Lead author and sole maintainer.",
